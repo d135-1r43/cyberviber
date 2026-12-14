@@ -22,16 +22,39 @@ type Session struct {
 	MuxSession string `json:"mux_session,omitempty"`
 }
 
+// Limit is one plan usage window: percent used and when it resets (unix seconds).
+type Limit struct {
+	Pct   int   `json:"pct"`
+	Reset int64 `json:"reset"`
+}
+
+// Usage is the account's plan usage; a window is missing until Claude Code reports it
+// (subscribers only) and again once it has reset.
+type Usage struct {
+	FiveHour *Limit `json:"five_hour,omitempty"`
+	SevenDay *Limit `json:"seven_day,omitempty"`
+}
+
 type Sessions struct {
 	Type     string    `json:"type"`
 	Now      int64     `json:"now"`
 	TZ       int       `json:"tz"` // the Mac's UTC offset in seconds, for the device clock
+	Usage    *Usage    `json:"usage,omitempty"`
 	Sessions []Session `json:"sessions"`
 }
 
-func FromSessions(now time.Time, list []session.Session) Sessions {
+func FromSessions(now time.Time, list []session.Session, usage session.Usage) Sessions {
 	_, tz := now.Zone()
 	out := Sessions{Type: "sessions", Now: now.Unix(), TZ: tz, Sessions: make([]Session, 0, len(list))}
+	limit := func(l session.Limit) *Limit {
+		if !l.Known(now) {
+			return nil
+		}
+		return &Limit{Pct: l.Pct, Reset: l.Reset.Unix()}
+	}
+	if u := (Usage{FiveHour: limit(usage.FiveHour), SevenDay: limit(usage.SevenDay)}); u.FiveHour != nil || u.SevenDay != nil {
+		out.Usage = &u
+	}
 	for _, s := range list {
 		out.Sessions = append(out.Sessions, Session{
 			ID: s.ID, Name: s.Name, Branch: s.Branch, State: string(s.State), Activity: s.Activity,

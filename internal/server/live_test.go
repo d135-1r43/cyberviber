@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -294,5 +295,28 @@ func TestShouldStoreContextUsage(t *testing.T) {
 	}
 	if c := post("/ctx", `{"session_id":"unknown","pct":5}`); c != http.StatusNoContent {
 		t.Fatalf("unknown session must be ignored quietly: %d", c)
+	}
+}
+
+func TestShouldSendPlanUsageWithTheSessions(t *testing.T) {
+	// given
+	api, ts := newTestServer(t)
+	reset := time.Now().Add(time.Hour).Truncate(time.Second)
+	body := fmt.Sprintf(`{"session_id":"any","usage":{"five_hour":{"pct":23,"reset":%q}}}`, reset.Format(time.RFC3339))
+
+	// when
+	resp, err := http.Post(ts.URL+"/ctx", "application/json", strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+
+	// then
+	var snap protocol.Sessions
+	if err := json.Unmarshal(api.Snapshot(), &snap); err != nil || resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("status %d, %v", resp.StatusCode, err)
+	}
+	if u := snap.Usage; u == nil || u.FiveHour == nil || u.FiveHour.Pct != 23 || u.FiveHour.Reset != reset.Unix() || u.SevenDay != nil {
+		t.Fatalf("usage = %+v", u)
 	}
 }

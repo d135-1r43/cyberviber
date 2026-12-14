@@ -129,10 +129,10 @@ func runHook(cfg config.Config) {
 }
 
 // runStatusLine is Claude Code's status line command: it reports the session's context
-// usage to the daemon and prints nothing, so the status line stays empty.
+// usage and the plan usage to the daemon and prints nothing, so the status line stays empty.
 func runStatusLine(cfg config.Config) {
-	if id, pct, ok := hook.ParseStatus(os.Stdin); ok {
-		_ = hook.SendCtx(cfg.Port, id, pct)
+	if st, ok := hook.ParseStatus(os.Stdin); ok {
+		_ = hook.SendStatus(cfg.Port, st)
 	}
 }
 

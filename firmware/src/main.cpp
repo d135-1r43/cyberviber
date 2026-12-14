@@ -13,6 +13,7 @@ static Board tft;
 
 Session sessions[MAX_SESSIONS];
 int nSessions = 0;
+Limit usage5h = {}, usage7d = {};
 char focusId[64] = "";
 
 static int64_t macNow = 0;    // daemon clock at the last message (unix seconds)
@@ -104,6 +105,9 @@ static void handleSessions(JsonDocument& doc) {
   macNow = doc["now"] | (int64_t)0;
   macNowAt = millis();
   macTZ = doc["tz"] | 0;
+  auto limit = [](JsonObjectConst w) { return Limit{w["pct"] | 0, w["reset"] | (int64_t)0}; };
+  usage5h = limit(doc["usage"]["five_hour"]);
+  usage7d = limit(doc["usage"]["seven_day"]);
 
   static Session next[MAX_SESSIONS];
   bool newInput = false;

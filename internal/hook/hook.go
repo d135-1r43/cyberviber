@@ -14,6 +14,7 @@ import (
 	"github.com/d135-1r43/cyberviber/internal/event"
 	"github.com/d135-1r43/cyberviber/internal/mux"
 	"github.com/d135-1r43/cyberviber/internal/proc"
+	"github.com/d135-1r43/cyberviber/internal/session"
 )
 
 type payload struct {
@@ -90,24 +91,51 @@ func Send(port int, e event.Event) error {
 	return nil
 }
 
-// ParseStatus reads Claude Code's status line input and returns the session id and its
-// context usage in percent. ok is false when there is no usage yet (no messages).
-func ParseStatus(r io.Reader) (id string, pct int, ok bool) {
+// Status is what the status line input tells the daemon about a session.
+type Status struct {
+	ID    string        `json:"session_id"`
+	Ctx   *int          `json:"pct,omitempty"` // context usage in percent; nil before the first message
+	Usage session.Usage `json:"usage,omitzero"`
+}
+
+// ParseStatus reads Claude Code's status line input: the session's context usage and the
+// account's plan usage (5h and 7d windows, subscribers only). ok is false when it holds neither.
+func ParseStatus(r io.Reader) (st Status, ok bool) {
+	type window struct {
+		Used  *float64 `json:"used_percentage"`
+		Reset int64    `json:"resets_at"`
+	}
 	var in struct {
 		SessionID string `json:"session_id"`
 		Context   struct {
 			Used *float64 `json:"used_percentage"`
 		} `json:"context_window"`
+		Limits struct {
+			FiveHour window `json:"five_hour"`
+			SevenDay window `json:"seven_day"`
+		} `json:"rate_limits"`
 	}
-	if json.NewDecoder(io.LimitReader(r, 1<<20)).Decode(&in) != nil || in.SessionID == "" || in.Context.Used == nil {
-		return "", 0, false
+	if json.NewDecoder(io.LimitReader(r, 1<<20)).Decode(&in) != nil || in.SessionID == "" {
+		return Status{}, false
 	}
-	return in.SessionID, int(math.Round(min(max(*in.Context.Used, 0), 100))), true
+	pct := func(f float64) int { return int(math.Round(min(max(f, 0), 100))) }
+	limit := func(w window) session.Limit {
+		if w.Used == nil || w.Reset <= 0 {
+			return session.Limit{}
+		}
+		return session.Limit{Pct: pct(*w.Used), Reset: time.Unix(w.Reset, 0)}
+	}
+	st = Status{ID: in.SessionID, Usage: session.Usage{FiveHour: limit(in.Limits.FiveHour), SevenDay: limit(in.Limits.SevenDay)}}
+	if in.Context.Used != nil {
+		p := pct(*in.Context.Used)
+		st.Ctx = &p
+	}
+	return st, st.Ctx != nil || st.Usage != (session.Usage{})
 }
 
-// SendCtx posts a session's context usage to the daemon.
-func SendCtx(port int, id string, pct int) error {
-	b, _ := json.Marshal(map[string]any{"session_id": id, "pct": pct})
+// SendStatus posts a session's context usage and the plan usage to the daemon.
+func SendStatus(port int, st Status) error {
+	b, _ := json.Marshal(st)
 	c := http.Client{Timeout: 300 * time.Millisecond}
 	resp, err := c.Post(fmt.Sprintf("http://127.0.0.1:%d/ctx", port), "application/json", bytes.NewReader(b))
 	if err != nil {

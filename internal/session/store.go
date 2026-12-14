@@ -53,6 +53,7 @@ type Store struct {
 	sessions  map[string]*Session
 	idleAfter time.Duration
 	branchOf  func(cwd string) string
+	usage     Usage
 }
 
 func New(idleAfter time.Duration, branchOf func(cwd string) string) *Store {

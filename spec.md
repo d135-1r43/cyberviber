@@ -84,6 +84,8 @@ Per session the daemon keeps:
 | `activity` | short text: last tool + target, or the question/permission text, or `Done · …` |
 | `since` | timestamp of the last state change |
 | `ctx` | context usage in percent, from Claude Code's status line input (`context_window.used_percentage`); 0 until known |
+
+**Plan usage** is per account, not per session: the status line input of any session carries `rate_limits.five_hour` and `rate_limits.seven_day` (`used_percentage`, `resets_at`; claude.ai subscribers only, after the first API response). The daemon keeps the latest report of each window in memory and drops a window once its `resets_at` has passed. Every layout shows it compactly as `5h ▬ 23% 1h12  7d ▬ 41%` (meter green < 50 % ≤ yellow < 80 % ≤ red, the 5h reset countdown where there is room), and each session row or tile shows a small ctx meter in the same colours.
 | `pid` | PID of the `claude` process (found by walking up from the hook process) — liveness + jump |
 | `tty` | controlling TTY of the `claude` process |
 | `mux` | multiplexer kind, session and pane from the environment (`ZELLIJ_SESSION_NAME` + `ZELLIJ_PANE_ID` for zellij), if the hook runs inside a multiplexer (`internal/mux`) |
@@ -202,6 +204,8 @@ Daemon → device:
 ```json
 { "type": "sessions",
   "now": 1762246140,
+  "usage": { "five_hour": { "pct": 23, "reset": 1762250400 },
+             "seven_day": { "pct": 41, "reset": 1762600000 } },
   "sessions": [
     { "id": "a1b2", "name": "quarkus-svc", "branch": "fix/cve", "state": "input",
       "activity": "Which Quarkus version: 3.27 LTS or 3.30?",
@@ -249,7 +253,7 @@ The daemon listens on `127.0.0.1:<port>` only:
 | Endpoint | Purpose |
 |---|---|
 | `POST /event` | hook events from `cyberviber hook` |
-| `POST /ctx` | context usage `{"session_id","pct"}` from `cyberviber statusline` |
+| `POST /ctx` | context and plan usage `{"session_id","pct","usage"}` from `cyberviber statusline` (`pct` and `usage` each optional) |
 | `GET /sessions` | current list as a `sessions` message (same JSON the device gets) |
 | `GET /stream` | server-sent events: a `sessions` message on connect and after every change |
 | `POST /focus` | `{"id": …}` → `focused` answer (same as the device's tap); `not-implemented` until milestone 3 |

@@ -9,6 +9,7 @@ import (
 	"github.com/d135-1r43/cyberviber/internal/event"
 	"github.com/d135-1r43/cyberviber/internal/mux"
 	"github.com/d135-1r43/cyberviber/internal/proc"
+	"github.com/d135-1r43/cyberviber/internal/session"
 )
 
 func TestShouldEnrichPreToolUse(t *testing.T) {
@@ -53,19 +54,39 @@ func TestShouldFailOnGarbage(t *testing.T) {
 
 func TestShouldReadContextUsageFromStatusLineInput(t *testing.T) {
 	in := `{"session_id":"abc","model":{"id":"claude-opus-5-5"},"context_window":{"context_window_size":200000,"used_percentage":46.6}}`
-	id, pct, ok := ParseStatus(strings.NewReader(in))
-	if !ok || id != "abc" || pct != 47 {
-		t.Fatalf("got %q %d %v", id, pct, ok)
+	st, ok := ParseStatus(strings.NewReader(in))
+	if !ok || st.ID != "abc" || st.Ctx == nil || *st.Ctx != 47 || st.Usage != (session.Usage{}) {
+		t.Fatalf("got %+v %v", st, ok)
 	}
 	for _, bad := range []string{
 		`{"session_id":"abc","context_window":{"used_percentage":null}}`,
 		`{"session_id":"abc"}`,
 		`{"context_window":{"used_percentage":12}}`,
+		`{"session_id":"abc","rate_limits":{"five_hour":{"used_percentage":5}}}`,
 		`not json`,
 	} {
-		if _, _, ok := ParseStatus(strings.NewReader(bad)); ok {
+		if _, ok := ParseStatus(strings.NewReader(bad)); ok {
 			t.Errorf("%s: want no value", bad)
 		}
+	}
+}
+
+func TestShouldReadPlanUsageFromStatusLineInput(t *testing.T) {
+	// given: no context usage yet, but the plan windows are known
+	in := `{"session_id":"abc","context_window":{"used_percentage":null},
+	        "rate_limits":{"five_hour":{"used_percentage":23.5,"resets_at":1738425600},
+	                       "seven_day":{"used_percentage":41.2,"resets_at":1738857600}}}`
+
+	// when
+	st, ok := ParseStatus(strings.NewReader(in))
+
+	// then
+	want := session.Usage{
+		FiveHour: session.Limit{Pct: 24, Reset: time.Unix(1738425600, 0)},
+		SevenDay: session.Limit{Pct: 41, Reset: time.Unix(1738857600, 0)},
+	}
+	if !ok || st.Ctx != nil || st.Usage != want {
+		t.Fatalf("got %+v %v", st, ok)
 	}
 }
 

@@ -59,21 +59,33 @@ footer.notes b{color:var(--fg)}
 .empty .big.still{color:var(--muted)}
 .empty .h{font-size:13px;color:var(--fg);font-weight:700}
 
+/* usage: plan limits (5h / 7d) in every layout's chrome, ctx per session */
+.mb{display:inline-block;width:20px;height:4px;background:var(--surface);flex:none;vertical-align:middle}
+.mb i{display:block;height:100%}
+.us{display:flex;align-items:center;gap:4px;font-size:10px;line-height:12px;white-space:nowrap}
+.us .k{color:var(--muted)}
+.us b{font-weight:700}
+.us .rs{color:var(--muted)}
+.us .sp{width:4px}
+
 /* A · waybar */
 .wb-bar{height:20px;background:var(--bg2);display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 2px;font-size:11px;border-bottom:1px solid var(--border)}
 .wb-ws{display:flex}
 .wb-ws span{min-width:14px;padding:0 2px;text-align:center;line-height:20px;font-weight:700}
 .wb-ws span.hot{background:var(--red);color:var(--bg)}
 .wb-r{display:flex;gap:8px;flex:none}
-.wb-list{position:absolute;top:20px;left:0;right:0;bottom:34px}
-.wb-row{height:44px;display:flex;align-items:center;gap:8px;padding-right:8px;border-bottom:1px solid var(--surface)}
+.wb-list{position:absolute;top:20px;left:0;right:0;bottom:42px}
+.wb-row{height:43px;display:flex;align-items:center;gap:8px;padding-right:8px;border-bottom:1px solid var(--surface)}
 .wb-stripe{width:3px;align-self:stretch;display:block}
 .wb-main{flex:1;min-width:0}
 .wb-main .act{margin-top:3px}
 .br{color:var(--muted);font-weight:400;font-size:11px}
 .wb-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11px}
 .wb-side .g{font-size:14px;font-weight:800;line-height:1}
-.wb-foot{position:absolute;bottom:0;left:0;right:0;height:34px;background:var(--bg2);border-top:1px solid var(--border);padding:6px 8px 0}
+.wb-side .gl{display:flex;align-items:center;gap:6px}
+.wb-foot{position:absolute;bottom:0;left:0;right:0;height:42px;background:var(--bg2);border-top:1px solid var(--border);padding:4px 8px 0}
+.wb-foot .wb-sum{margin-top:4px;line-height:13px}
+.wb-foot .us{margin-top:3px}
 .seg{display:flex;height:4px;gap:2px;background:var(--surface)}
 .seg i{display:block;height:100%}
 .wb-sum{display:flex;justify-content:space-between;font-size:11px;margin-top:6px}
@@ -95,7 +107,8 @@ footer.notes b{color:var(--fg)}
 .tl-lab{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
 .tl-act{font-size:10px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tile.st-input .tl-act{color:var(--fg)}
-.tl-f{font-size:9px;color:var(--muted)}
+.tl-f{font-size:9px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.tl-f .ell{flex:1;min-width:0}
 @container (max-width:84px){.tl-lab,.tl-f{display:none}.tl-h .t{display:none}}
 @container (max-height:84px){.tl-act{display:none}}
 @container (min-height:140px){.tl-g{font-size:34px}.tl-act{-webkit-line-clamp:3;font-size:11px}}
@@ -106,6 +119,7 @@ footer.notes b{color:var(--fg)}
 .bt-ti sup{color:var(--accent);font-size:8px}
 .bt-ti.r{left:auto;right:8px;color:var(--muted);font-weight:400}
 .bt-ti.b{top:auto;bottom:-7px}
+.bt-ti.us{display:flex;font-weight:400}
 .bt-m{display:grid;grid-template-columns:38px 1fr 18px;align-items:center;font-size:10px;height:15px}
 .bt-cells{display:flex;gap:1px}
 .bt-cells i{display:block;width:8px;height:7px}.bt-cells i:not([class]){background:var(--surface)}
@@ -131,7 +145,8 @@ footer.notes b{color:var(--fg)}
 .wk-it{height:48px;display:flex;align-items:center;gap:9px;padding:0 6px}
 .wk-it.sel{background:var(--surface)}
 .wk-it.sel .nm{color:var(--accent)}
-.wk-ic{width:30px;height:30px;flex:none;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.wk-ic{width:30px;height:30px;flex:none;border:2px solid;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;position:relative}
+.wk-ic .mb{position:absolute;left:-2px;bottom:-7px;width:30px;height:3px}
 .wk-tx{flex:1;min-width:0}
 .wk-tx .act{margin-top:3px}
 .wk-rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:10px}
@@ -153,6 +168,8 @@ footer.notes b{color:var(--fg)}
 .lk-c .g{font-weight:800;flex:none}
 .lk-clock{font-size:64px;font-weight:800;text-align:center;letter-spacing:-3px;margin-top:22px;line-height:1}
 .lk-date{text-align:center;font-size:12px;margin-top:6px}
+.lk-us{position:absolute;left:0;right:0;bottom:7px;justify-content:center}
+.lk-meta{display:flex;align-items:center;gap:4px}
 .lk-q{margin:18px 10px 0;height:34px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted)}
 </style>
 </head>
@@ -225,19 +242,26 @@ const ST = {
   idle:   {label:'idle',g:'◦'},
 };
 const ORDER = {input:0,done:1,working:2,idle:3};
+// plan usage in demo mode: 5h and 7d windows, reset times in ms
+const DEMO_USAGE = {h5:{pct:23,reset:now+72*60e3}, d7:{pct:41,reset:now+3*864e5}};
 const SPIN = ['·','✢','✳','✶','✻','✽','✻','✶','✳','✢'];
 
 const LIVE_OK = location.protocol.startsWith('http');
 let cur = {theme:'tokyo-night',count:6,zoom:1.5,focus:null,src:LIVE_OK?'live':'demo'};
 try{ Object.assign(cur, JSON.parse(localStorage.getItem('cv-design')||'{}')) }catch(e){}
 if(!LIVE_OK) cur.src = 'demo';
-const live = {list:[], connected:false};
+const live = {list:[], usage:{}, connected:false};
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FROM_WIRE = {input:'input', ready:'done', working:'working', idle:'idle'};
 // daemon message → page model; every string is escaped because it ends up in innerHTML
+const usageFromWire = (u, off) => {
+  const w = x => x ? {pct:+x.pct||0, reset:x.reset*1000+off} : null;
+  return {h5:w(u?.five_hour), d7:w(u?.seven_day)};
+};
 function fromWire(m){
   const off = Date.now() - m.now*1000; // correct for clock differences
+  live.usage = usageFromWire(m.usage, off);
   return (m.sessions||[]).map(s => ({
     id:esc(s.id), name:esc(s.name), branch:esc(s.branch), term:esc(s.terminal), tab:+s.tab||0,
     mx:esc(s.mux), mxs:esc(s.mux_short), ms:esc(s.mux_session), state:FROM_WIRE[s.state]||'idle', act:esc(s.activity), t0:s.since*1000+off, ctx:+s.ctx||0,
@@ -245,6 +269,21 @@ function fromWire(m){
 }
 const where = s => [s.term, s.mx ? `${s.mx} ${s.ms}` : (s.tab ? `tab ${s.tab}` : '')].filter(Boolean).join(' · ') || 'terminal';
 const source = () => cur.src==='live' ? live.list : ALL.slice(0,cur.count);
+const usage = () => cur.src==='live' ? live.usage : DEMO_USAGE;
+
+// usage meters: green under 50 %, yellow under 80 %, red above (same as the btop ctx cells)
+const lvl = p => p>=80?'input':p>=50?'working':'done';
+const mb = p => `<span class="mb"><i class="bg-${lvl(p)}" style="width:${Math.min(100,p)}%"></i></span>`;
+const cx = s => s.ctx ? mb(s.ctx) : '';
+const fmtLeft = sec => sec<3600 ? `${Math.max(1,Math.ceil(sec/60))}m` : `${Math.floor(sec/3600)}h${String(Math.floor(sec%3600/60)).padStart(2,'0')}`;
+// "5h ▬ 23% 1h12  7d ▬ 41%"; a window Claude Code has not reported (or that has reset) shows "–"
+function usageStrip(cls='', reset=true, lead=''){
+  const u = usage(), t = Date.now();
+  const win = (k,w,rs) => w && w.reset>t
+    ? `<span class="k">${k}</span>${mb(w.pct)}<b class="c-${lvl(w.pct)}">${w.pct}%</b>${rs?`<span class="rs" data-reset="${w.reset}"></span>`:''}`
+    : `<span class="k">${k}</span>${mb(0)}<span class="k">–</span>`;
+  return `<span class="us ${cls}">${lead}${win('5h',u.h5,reset)}<span class="sp"></span>${win('7d',u.d7,false)}</span>`;
+}
 
 const G = s => s.state==='working' ? '<span class="spin">✻</span>' : ST[s.state].g;
 const T = s => `<span class="t" data-id="${s.id}"></span>`;
@@ -271,7 +310,7 @@ function rWaybar(L){
         <div class="nm ell">${s.name}<span class="br"> ${s.branch}</span></div>
         <div class="act ell ${s.state==='input'?'c-input':''}">${s.act}</div>
       </div>
-      <div class="wb-side"><span class="g c-${s.state} ${s.state==='input'?'blink':''}">${G(s)}</span><span class="mut">${T(s)}</span></div>
+      <div class="wb-side"><span class="gl">${cx(s)}<span class="g c-${s.state} ${s.state==='input'?'blink':''}">${G(s)}</span></span><span class="mut">${T(s)}</span></div>
     </div>`).join('')}${L.length?'':empty}
   </div>
   <div class="wb-foot">
@@ -280,6 +319,7 @@ function rWaybar(L){
       <span class="c-input">! ${c.input}</span><span class="c-done">✓ ${c.done}</span><span class="c-working">✻ ${c.working}</span><span class="c-idle">◦ ${c.idle}</span>
       <span class="mut" style="font-weight:400">${more>0?`+${more} ↓`:'&nbsp;'}</span>
     </div>
+    ${usageStrip()}
   </div>`;
 }
 
@@ -289,14 +329,14 @@ function rTiling(L){
   const c = counts(L);
   const focus = cur.focus ?? L[0]?.id;
   return `
-  <div class="tl-bar"><span class="acc">cyberviber</span><span class="clk"></span><span>${c.input?`<span class="c-input">${c.input}!</span> `:''}<span class="mut">${n}</span></span></div>
+  <div class="tl-bar">${usageStrip('',false,'<span class="acc">›</span>')}<span><span class="clk"></span>&nbsp;&nbsp;${c.input?`<span class="c-input">${c.input}!</span> `:''}<span class="mut">${n}</span></span></div>
   <div class="tl-grid" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">
   ${L.map((s,i)=>`
     <div class="tile tap st-${s.state} ${s.id===focus?'focus':''}" data-id="${s.id}" ${i===n-1&&rem?`style="grid-column:span ${cols-rem+1}"`:''}>
       <div class="tl-h"><span class="nm ell">${s.name}</span><span class="mut">${T(s)}</span></div>
       <div class="tl-mid c-${s.state}"><span class="tl-g">${G(s)}</span><span class="tl-lab">${ST[s.state].label}</span></div>
       <div class="tl-act">${s.act}</div>
-      <div class="tl-f ell">${where(s)} · ${s.branch}</div>
+      <div class="tl-f"><span class="ell">${where(s)} · ${s.branch}</span>${cx(s)}</div>
     </div>`).join('')}
   </div>${n?'':empty}`;
 }
@@ -315,8 +355,9 @@ function rBtop(L){
   <div class="bt-box" style="top:8px;left:4px;right:4px;height:80px;padding:10px 8px 0">
     <span class="bt-ti"><sup>¹</sup>status</span><span class="bt-ti r"><span class="clk"></span></span>
     ${meter('input','need')}${meter('done','ready')}${meter('working','busy')}${meter('idle','idle')}
+    ${usageStrip('bt-ti b')}
   </div>
-  <div class="bt-box" style="top:98px;left:4px;right:4px;bottom:8px;padding-top:6px">
+  <div class="bt-box" style="top:104px;left:4px;right:4px;bottom:8px;padding-top:6px">
     <span class="bt-ti"><sup>²</sup>sessions</span><span class="bt-ti r">${L.length} total</span>
     <div class="bt-hd mut"><span></span><span>name</span><span>ctx</span><span style="text-align:right">time</span></div>
     ${vis.map(s=>`
@@ -339,13 +380,13 @@ function rWalker(L){
     <div class="wk-in"><span class="acc">›</span><span>claude</span><span class="caret blink">▏</span><span class="n mut">${L.length} running</span></div>
     <div class="wk-l">${vis.map((s,i)=>`
       <div class="wk-it tap ${i===0?'sel':''}" data-id="${s.id}">
-        <div class="wk-ic bd-${s.state} c-${s.state}">${G(s)}</div>
+        <div class="wk-ic bd-${s.state} c-${s.state}">${G(s)}${cx(s)}</div>
         <div class="wk-tx"><div class="nm ell">${s.name}</div><div class="act ell ${s.state==='input'?'c-input':''}">${s.act}</div></div>
         <div class="wk-rt"><span class="mut ell" style="max-width:56px">${s.mx?`${s.mxs}:${s.ms}`:s.tab?`tab ${s.tab}`:(s.term||'')}</span><span class="mut">${T(s)}</span></div>
       </div>`).join('')}
       ${L.length?'':'<div class="mut" style="padding:40px 10px;text-align:center;font-size:11px">no results</div>'}
     </div>
-    <div class="wk-ft mut"><span>tap to focus terminal</span><span>${more>0?`+${more} ↓`:''}</span></div>
+    <div class="wk-ft mut">${usageStrip('',more<=0)}<span>${more>0?`+${more} ↓`:''}</span></div>
   </div>`;
 }
 
@@ -363,15 +404,16 @@ function rLock(L){
     <div class="lk-clock clk"></div>
     <div class="lk-date mut">${date()}</div>
     <div class="lk-q">${L.length?`${c.working} working · nothing needs you`:'no claude running'}</div>
-    <div class="lk-o">${chipHTML}</div>`;
+    <div class="lk-o">${chipHTML}</div>
+    ${usageStrip('lk-us')}`;
   const nIn = top.state==='input' ? c.input : c.done;
   return `
-    <div class="lk-top mut"><span class="clk"></span><span>·</span><span>${date()}</span></div>
+    <div class="lk-top mut"><span class="clk"></span><span>·</span>${usageStrip()}</div>
     <div class="lk-card tap ${top.state}" data-id="${top.id}">
       <div class="lk-lab c-${top.state}"><span><span class="${top.state==='input'?'blink':''}">●</span> ${top.state==='input'?'NEEDS YOU':'YOUR TURN'}</span><span class="mut">1/${nIn}</span></div>
       <div class="lk-name ell">${top.name}</div>
       <div class="lk-act">${top.act}</div>
-      <div class="lk-meta mut">${where(top)} · ${T(top)}</div>
+      <div class="lk-meta mut"><span class="ell">${where(top)} · ${T(top)}</span>${cx(top)}</div>
       <div class="lk-btn ${top.state}">tap to jump ⟶</div>
     </div>
     <div class="lk-o">${chipHTML}</div>`;
@@ -444,6 +486,7 @@ function tick(){
     const s = source().find(x=>x.id==el.dataset.id); if(s) el.textContent = fmt(Math.max(0,Math.floor((n-s.t0)/1000)));
   });
   document.querySelectorAll('.clk').forEach(el=>el.textContent = clock());
+  document.querySelectorAll('.rs[data-reset]').forEach(el=>el.textContent = fmtLeft(Math.max(0,(+el.dataset.reset-n)/1000)));
 }
 let f = 0;
 function spin(){ const g = SPIN[f%SPIN.length]; document.querySelectorAll('.spin').forEach(el=>el.textContent=g); }
@@ -463,7 +506,9 @@ document.addEventListener('click', e=>{
     const ks = Object.keys(ST);
     ALL.forEach(s=>{ s.state = ks[Math.floor(Math.random()*ks.length)];
       s.t0 = Date.now() - Math.floor(Math.random()*900)*1000;
-      if(s.state==='idle') s.act='No activity'; });
+      if(s.state==='idle') s.act='No activity';
+      s.ctx = 5+Math.floor(Math.random()*90); });
+    DEMO_USAGE.h5.pct = Math.floor(Math.random()*100); DEMO_USAGE.d7.pct = Math.floor(Math.random()*100);
     cur.focus = null; render(); return;
   }
   const t = e.target.closest('.scr .tap');

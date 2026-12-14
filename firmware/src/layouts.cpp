@@ -19,7 +19,7 @@ static void hline(lv_obj_t* o, lv_border_side_t side, uint32_t color) {
 // ================================================================ A · waybar
 
 static void buildWaybar(lv_obj_t* root) {
-  constexpr int BAR_H = 20, TEXT_Y = 3, FOOT_H = 34, ROW_H = 44, SIDE_W = 44, MX = 11, MW = W - MX - 8 - SIDE_W;
+  constexpr int BAR_H = 20, TEXT_Y = 3, FOOT_H = 42, ROW_H = 43, SIDE_W = 44, MX = 11, MW = W - MX - 8 - SIDE_W;
   int count[4];
   countStates(count);
 
@@ -78,6 +78,7 @@ static void buildWaybar(lv_obj_t* root) {
     lv_obj_set_pos(act, MX, 25);
 
     lv_obj_align(glyphLabel(row, &cv_14b, i), LV_ALIGN_TOP_RIGHT, -8, 5);
+    if (lv_obj_t* m = ctxMeter(row, s)) lv_obj_align(m, LV_ALIGN_TOP_RIGHT, -26, 11);
     lv_obj_align(timeLabel(row, &cv_11, T->muted, i), LV_ALIGN_TOP_RIGHT, -8, 25);
   }
   if (!nSessions) emptyState(root);
@@ -88,7 +89,7 @@ static void buildWaybar(lv_obj_t* root) {
   hline(foot, LV_BORDER_SIDE_TOP, T->border);
   lv_obj_t* seg = fill(foot, T->surface);
   lv_obj_set_size(seg, W - 16, 4);
-  lv_obj_set_pos(seg, 8, 6);
+  lv_obj_set_pos(seg, 8, 5);
   const uint32_t segColor[4] = {T->red, T->green, T->yellow, T->muted};
   int parts = 0;
   for (int k = 0; k < 4; k++) parts += count[k] ? 1 : 0;
@@ -106,12 +107,13 @@ static void buildWaybar(lv_obj_t* root) {
   }
   lv_obj_t* sum = box(foot);
   lv_obj_set_size(sum, W - 16, 14);
-  lv_obj_set_pos(sum, 8, 15);
+  lv_obj_set_pos(sum, 8, 12);
   lv_obj_set_flex_flow(sum, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(sum, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   for (int k = 0; k < 4; k++) lv_label_set_text_fmt(label(sum, &cv_11b, segColor[k]), "%s %d", SUM_GLYPH[k], count[k]);
   lv_obj_t* more = label(sum, &cv_11, T->muted, " ");
   if (nSessions > 6) lv_label_set_text_fmt(more, "+%d ↓", nSessions - 6);
+  lv_obj_set_pos(usageStrip(foot, true), 8, 27);
 }
 
 // ================================================================ B · tiling
@@ -124,16 +126,20 @@ static void buildTiling(lv_obj_t* root) {
   lv_obj_t* bar = fill(root, T->bg2);
   lv_obj_set_size(bar, W, BAR_H);
   headerTarget(bar);
-  lv_obj_align(label(bar, &cv_11b, T->accent, "cyberviber"), LV_ALIGN_LEFT_MID, 7, 0);
-  lv_obj_align(clockLabel(bar, &cv_11, T->fg), LV_ALIGN_CENTER, 0, 0);
+  // left: the plan usage behind the accent prompt; right: clock, needs-you count, total
+  lv_obj_align(label(bar, &cv_11b, T->accent, "›"), LV_ALIGN_LEFT_MID, 7, 0);
+  lv_obj_align(usageStrip(bar, false), LV_ALIGN_LEFT_MID, 19, 0);
   lv_obj_t* total = label(bar, &cv_11, T->muted);
   lv_label_set_text_fmt(total, "%d", nSessions);
   lv_obj_align(total, LV_ALIGN_RIGHT_MID, -7, 0);
+  int right = 7 + textWidth(total) + 6;
   if (count[S_INPUT]) {
     lv_obj_t* in = label(bar, &cv_11b, T->red);
     lv_label_set_text_fmt(in, "%d!", count[S_INPUT]);
-    lv_obj_align(in, LV_ALIGN_RIGHT_MID, -7 - textWidth(total) - 6, 0);
+    lv_obj_align(in, LV_ALIGN_RIGHT_MID, -right, 0);
+    right += textWidth(in) + 8;
   }
+  lv_obj_align(clockLabel(bar, &cv_11, T->fg), LV_ALIGN_RIGHT_MID, -right, 0);
 
   if (!nSessions) {
     emptyState(root);
@@ -206,8 +212,10 @@ static void buildTiling(lv_obj_t* root) {
       if (s.branch[0]) snprintf(foot, sizeof foot, "%s · %s", where, s.branch);
       else snprintf(foot, sizeof foot, "%s", where);
       lv_obj_t* f = label(t, &cv_11, T->muted, foot);
-      oneLine(f, cw);
+      lv_obj_t* m = ctxMeter(t, s);
+      oneLine(f, m ? cw - 26 : cw);
       lv_obj_align(f, LV_ALIGN_BOTTOM_LEFT, 0, 0);
+      if (m) lv_obj_align(m, LV_ALIGN_BOTTOM_RIGHT, 0, -5);
     }
   }
 }
@@ -263,8 +271,14 @@ static void buildBtop(lv_obj_t* root) {
     lv_label_set_text_fmt(v, "%d", count[k]);
     lv_obj_align(v, LV_ALIGN_TOP_RIGHT, -12, y);
   }
+  // plan usage sits on the status box's bottom border, like a btop box title
+  lv_obj_t* us = fill(root, T->bg);
+  lv_obj_set_size(us, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_style_pad_hor(us, 3, 0);
+  usageStrip(us, true);
+  lv_obj_align(us, LV_ALIGN_TOP_LEFT, 12, 8 + 80 - 7);
 
-  constexpr int B2Y = 98, B2H = H - 98 - 8;
+  constexpr int B2Y = 104, B2H = H - B2Y - 8;
   btopBox(root, 4, B2Y, W - 8, B2H);
   btopTitle(root, "²", "sessions", T->fg, LV_ALIGN_TOP_LEFT, 12, B2Y - 7);
   char buf[32];
@@ -351,6 +365,7 @@ static void buildWalker(lv_obj_t* root) {
     lv_obj_set_size(ic, 30, 30);
     lv_obj_set_pos(ic, 6, 9);
     lv_obj_center(glyphLabel(ic, &cv_14b, i));
+    if (lv_obj_t* m = ctxMeter(row, s, 30, 3)) lv_obj_set_pos(m, 6, 42);
 
     lv_obj_t* nm = label(row, &cv_13b, i == 0 ? T->accent : T->fg, s.name);
     oneLine(nm, TW);
@@ -375,7 +390,7 @@ static void buildWalker(lv_obj_t* root) {
   lv_obj_set_size(ft, PW, FT_H);
   lv_obj_set_pos(ft, 0, PH - FT_H);
   hline(ft, LV_BORDER_SIDE_TOP, T->border);
-  lv_obj_align(label(ft, &cv_11, T->muted, "tap to focus terminal"), LV_ALIGN_LEFT_MID, 10, 0);
+  lv_obj_align(usageStrip(ft, nSessions <= 5), LV_ALIGN_LEFT_MID, 10, 0);  // no room for the reset next to "+N ↓"
   if (nSessions > 5) {
     lv_obj_t* m = label(ft, &cv_11, T->muted);
     lv_label_set_text_fmt(m, "+%d ↓", nSessions - 5);
@@ -430,6 +445,7 @@ static void buildHyprlock(lv_obj_t* root) {
     else lv_label_set_text(ql, "no claude running");
     lv_obj_center(ql);
     lockChips(root, 0, 4, 170);
+    lv_obj_align(usageStrip(root, true), LV_ALIGN_BOTTOM_MID, 0, -7);
     return;
   }
 
@@ -444,7 +460,7 @@ static void buildHyprlock(lv_obj_t* root) {
   headerTarget(top);
   clockLabel(top, &cv_11, T->muted);
   label(top, &cv_11, T->muted, "·");
-  dateLabel(top, &cv_11, T->muted);
+  usageStrip(top, true);  // the plan usage takes the date's place while a session waits
 
   lv_obj_t* card = frame(root, sc, 2);
   lv_obj_set_pos(card, 10, 28);
@@ -480,9 +496,14 @@ static void buildHyprlock(lv_obj_t* root) {
   lv_obj_set_style_pad_ver(meta, 4, 0);
   char where[64];
   fmtWhere(where, sizeof where, s);
-  maxLine(label(meta, &cv_11, T->muted, where), CW - 60);
+  maxLine(label(meta, &cv_11, T->muted, where), CW - 86);
+  lv_obj_set_flex_align(meta, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   label(meta, &cv_11, T->muted, " · ");
   timeLabel(meta, &cv_11, T->muted, 0);
+  lv_obj_t* gap = box(meta);
+  lv_obj_set_size(gap, 0, 1);
+  lv_obj_set_flex_grow(gap, 1);
+  ctxMeter(meta, s);
 
   lv_obj_t* btn = fill(card, sc);
   lv_obj_set_size(btn, CW, 34);

@@ -4,7 +4,7 @@
 #include <Arduino.h>
 #include <lvgl.h>
 
-#define FW_VERSION "0.4.3"
+#define FW_VERSION "0.4.4"
 
 static constexpr int W = 240, H = 320;
 static constexpr int MAX_SESSIONS = 16;
@@ -54,6 +54,13 @@ struct Session {
 
 extern Session sessions[MAX_SESSIONS];
 extern int nSessions;
+
+// one plan usage window (5 hours or 7 days); reset == 0 until the daemon reports it
+struct Limit {
+  int pct;
+  int64_t reset;  // unix seconds
+};
+extern Limit usage5h, usage7d;
 extern char focusId[64];  // last tapped session (tiling shows it with the accent border)
 
 int64_t nowMac();
@@ -64,6 +71,7 @@ void fmtWhereShort(char* out, size_t n, const Session& s);
 void fmtClock(char* out, size_t n);
 void fmtDate(char* out, size_t n);
 uint32_t stateColor(State s);
+uint32_t levelColor(int pct);  // usage meters: green < 50 % ≤ yellow < 80 % ≤ red
 const char* stateGlyph(State s);
 void countStates(int count[4]);
 
@@ -91,6 +99,12 @@ void blinkOpa(lv_obj_t* obj);
 void blinkBorder(lv_obj_t* obj, uint32_t on, uint32_t off);
 
 lv_obj_t* emptyState(lv_obj_t* parent);
+
+// usage: a w×h meter, the plan strip "5h ▬ 23% 1h12  7d ▬ 41%" (content-sized, place it
+// yourself) and a session's context meter (nullptr while its ctx is unknown)
+lv_obj_t* meter(lv_obj_t* parent, int w, int h, int pct);
+lv_obj_t* usageStrip(lv_obj_t* parent, bool reset);
+lv_obj_t* ctxMeter(lv_obj_t* parent, const Session& s, int w = 20, int h = 4);
 
 // ---------------------------------------------------------------- app (ui.cpp / main.cpp)
 

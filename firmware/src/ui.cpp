@@ -31,6 +31,8 @@ const char* stateGlyph(State s) {
   }
 }
 
+uint32_t levelColor(int pct) { return pct >= 80 ? T->red : pct >= 50 ? T->yellow : T->green; }
+
 void countStates(int count[4]) {
   for (int k = 0; k < 4; k++) count[k] = 0;
   for (int i = 0; i < nSessions; i++) count[sessions[i].state]++;
@@ -139,7 +141,7 @@ void maxLine(lv_obj_t* l, int width) {
 
 // ---------------------------------------------------------------- live labels
 
-enum DynKind : uint8_t { D_TIME, D_SPIN, D_BLINK_OPA, D_BLINK_BORDER, D_CLOCK, D_DATE };
+enum DynKind : uint8_t { D_TIME, D_SPIN, D_BLINK_OPA, D_BLINK_BORDER, D_CLOCK, D_DATE, D_RESET };
 struct Dyn {
   lv_obj_t* obj;
   DynKind kind;
@@ -188,6 +190,49 @@ lv_obj_t* spinLabel(lv_obj_t* parent, const lv_font_t* font, uint32_t color) {
 
 void blinkOpa(lv_obj_t* obj) { addDyn(obj, D_BLINK_OPA); }
 
+// time until a usage window resets: "45m", "3h41"
+static void fmtLeft(char* out, size_t n, int64_t sec) {
+  if (sec < 0) sec = 0;
+  if (sec < 3600) snprintf(out, n, "%lldm", (long long)LV_MAX(1, (sec + 59) / 60));
+  else snprintf(out, n, "%lldh%02lld", (long long)(sec / 3600), (long long)(sec % 3600 / 60));
+}
+
+lv_obj_t* meter(lv_obj_t* parent, int w, int h, int pct) {
+  lv_obj_t* track = fill(parent, T->surface);
+  lv_obj_set_size(track, w, h);
+  int f = LV_CLAMP(0, pct, 100) * w / 100;
+  if (f > 0) lv_obj_set_size(fill(track, levelColor(pct)), f, h);
+  return track;
+}
+
+lv_obj_t* ctxMeter(lv_obj_t* parent, const Session& s, int w, int h) {
+  return s.ctx > 0 ? meter(parent, w, h, s.ctx) : nullptr;
+}
+
+lv_obj_t* usageStrip(lv_obj_t* parent, bool reset) {
+  lv_obj_t* b = box(parent);
+  lv_obj_set_size(b, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+  lv_obj_set_flex_flow(b, LV_FLEX_FLOW_ROW);
+  lv_obj_set_flex_align(b, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+  lv_obj_set_style_pad_column(b, 4, 0);
+  int64_t now = nowMac();
+  auto win = [&](const char* key, const Limit& l, bool withReset) {
+    lv_obj_t* k = label(b, &cv_11, T->muted, key);
+    if (key[0] == '7') lv_obj_set_style_margin_left(k, 4, 0);
+    bool known = l.reset > now;
+    meter(b, 20, 4, known ? l.pct : 0);
+    if (!known) {
+      label(b, &cv_11, T->muted, "–");
+      return;
+    }
+    lv_label_set_text_fmt(label(b, &cv_11b, levelColor(l.pct)), "%d%%", l.pct);
+    if (withReset) addDyn(label(b, &cv_11, T->muted), D_RESET);
+  };
+  win("5h", usage5h, reset);
+  win("7d", usage7d, false);
+  return b;
+}
+
 void blinkBorder(lv_obj_t* obj, uint32_t on, uint32_t off) { addDyn(obj, D_BLINK_BORDER, -1, on, off); }
 
 static void updateDyn(bool times, bool spin, bool blink) {
@@ -211,6 +256,12 @@ static void updateDyn(bool times, bool spin, bool blink) {
       case D_DATE:
         if (times) {
           fmtDate(buf, sizeof buf);
+          lv_label_set_text(d.obj, buf);
+        }
+        break;
+      case D_RESET:
+        if (times) {
+          fmtLeft(buf, sizeof buf, usage5h.reset - now);
           lv_label_set_text(d.obj, buf);
         }
         break;
@@ -407,6 +458,10 @@ static uint32_t signature() {
     for (size_t i = 0; i < n; i++) h = (h ^ b[i]) * 16777619u;
   };
   mix(&nSessions, sizeof nSessions);
+  for (const Limit* l : {&usage5h, &usage7d}) {
+    mix(&l->pct, sizeof l->pct);
+    mix(&l->reset, sizeof l->reset);
+  }
   for (int i = 0; i < nSessions; i++) {
     const Session& s = sessions[i];
     mix(s.id, strlen(s.id));

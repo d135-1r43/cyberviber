@@ -77,7 +77,7 @@ func (s *Server) Notify() {
 func (s *Server) Snapshot() []byte { return s.snapshot() }
 
 func (s *Server) snapshot() []byte {
-	b, _ := json.Marshal(protocol.FromSessions(time.Now(), s.store.List()))
+	b, _ := json.Marshal(protocol.FromSessions(time.Now(), s.store.List(), s.store.Usage(time.Now())))
 	return b
 }
 
@@ -98,17 +98,26 @@ func (s *Server) postEvent(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
-// postCtx takes {"session_id": id, "pct": 0–100} from `cyberviber statusline`.
+// postCtx takes {"session_id": id, "pct": 0–100, "usage": {…}} from `cyberviber statusline`:
+// the session's context usage and the account's plan usage, each optional.
 func (s *Server) postCtx(w http.ResponseWriter, r *http.Request) {
 	var c struct {
-		ID  string `json:"session_id"`
-		Pct *int   `json:"pct"`
+		ID    string        `json:"session_id"`
+		Pct   *int          `json:"pct"`
+		Usage session.Usage `json:"usage"`
 	}
-	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&c); err != nil || c.ID == "" || c.Pct == nil || *c.Pct < 0 || *c.Pct > 100 {
+	valid := func(l session.Limit) bool { return l.Pct >= 0 && l.Pct <= 100 }
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&c); err != nil || c.ID == "" ||
+		(c.Pct == nil && c.Usage == (session.Usage{})) || (c.Pct != nil && (*c.Pct < 0 || *c.Pct > 100)) ||
+		!valid(c.Usage.FiveHour) || !valid(c.Usage.SevenDay) {
 		http.Error(w, "bad ctx", http.StatusBadRequest)
 		return
 	}
-	if s.store.SetCtx(c.ID, *c.Pct) {
+	changed := c.Usage != (session.Usage{}) && s.store.SetUsage(c.Usage)
+	if c.Pct != nil && s.store.SetCtx(c.ID, *c.Pct) {
+		changed = true
+	}
+	if changed {
 		if s.onChange != nil {
 			s.onChange()
 		}
