@@ -56,6 +56,7 @@ footer.notes b{color:var(--fg)}
 @keyframes toast{0%{opacity:0;transform:translateY(8px)}10%,80%{opacity:1;transform:none}100%{opacity:0}}
 .empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;color:var(--muted);font-size:11px}
 .empty .big{font-size:40px;color:var(--accent)}
+.empty .big.still{color:var(--muted)}
 .empty .h{font-size:13px;color:var(--fg);font-weight:700}
 
 /* A · waybar */
@@ -249,7 +250,7 @@ const G = s => s.state==='working' ? '<span class="spin">✻</span>' : ST[s.stat
 const T = s => `<span class="t" data-id="${s.id}"></span>`;
 const list = () => source().slice().sort((a,b)=>ORDER[a.state]-ORDER[b.state]||b.t0-a.t0);
 const counts = L => L.reduce((c,s)=>(c[s.state]++,c),{input:0,done:0,working:0,idle:0});
-const empty = `<div class="empty"><div class="big"><span class="spin">✻</span></div><div class="h">no claude running</div><div>start one with <b>claude</b> in any terminal</div></div>`;
+const empty = `<div class="empty"><div class="big still">✻</div><div class="h">no claude running</div><div>start one with <b>claude</b> in any terminal</div></div>`;
 const fmt = sec => sec<60?`${sec}s`: sec<3600?`${Math.floor(sec/60)}m${String(sec%60).padStart(2,'0')}`:`${Math.floor(sec/3600)}h${String(Math.floor(sec%3600/60)).padStart(2,'0')}`;
 const clock = () => new Date().toTimeString().slice(0,5);
 const date = () => new Date().toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'}).toLowerCase();

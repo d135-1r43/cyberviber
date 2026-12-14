@@ -334,13 +334,16 @@ void headerTarget(lv_obj_t* obj) {
 
 // ---------------------------------------------------------------- empty + waiting
 
-static lv_obj_t* centerBlock(lv_obj_t* parent, const char* head, const char* sub) {
+// animated: the spinner turns (waiting for the daemon); otherwise a still glyph,
+// so an idle desk shows nothing moving
+static lv_obj_t* centerBlock(lv_obj_t* parent, const char* head, const char* sub, bool animated) {
   lv_obj_t* b = box(parent);
   lv_obj_set_size(b, W, LV_SIZE_CONTENT);
   lv_obj_set_flex_flow(b, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(b, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
   lv_obj_set_style_pad_row(b, 6, 0);
-  spinLabel(b, &cv_40, T->accent);
+  if (animated) spinLabel(b, &cv_40, T->accent);
+  else label(b, &cv_40, T->muted, "✻");
   label(b, &cv_13b, T->fg, head);
   lv_obj_t* s = label(b, &cv_11, T->muted, sub);
   lv_obj_set_style_text_align(s, LV_TEXT_ALIGN_CENTER, 0);
@@ -348,7 +351,7 @@ static lv_obj_t* centerBlock(lv_obj_t* parent, const char* head, const char* sub
 }
 
 lv_obj_t* emptyState(lv_obj_t* parent) {
-  lv_obj_t* b = centerBlock(parent, "no claude running", "start one with claude\nin any terminal");
+  lv_obj_t* b = centerBlock(parent, "no claude running", "start one with claude\nin any terminal", false);
   lv_obj_align(b, LV_ALIGN_CENTER, 0, -6);
   return b;
 }
@@ -365,7 +368,7 @@ static void buildWait() {
   lv_obj_set_size(waitBox, W, H);
   lv_obj_add_flag(waitBox, LV_OBJ_FLAG_CLICKABLE);  // swallow taps
   int before = nDyn;
-  lv_obj_t* b = centerBlock(waitBox, "waiting for computer…", "cyberviber daemon\nover USB");
+  lv_obj_t* b = centerBlock(waitBox, "waiting for computer…", "cyberviber daemon\nover USB", true);
   lv_obj_center(b);
   waitSpin = dyn[before].obj;  // the spinner is not part of the rebuilt screen
   nDyn = before;
